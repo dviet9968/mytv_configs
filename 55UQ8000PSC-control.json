@@ -1,7 +1,7 @@
 {
-  "disabled": false,
+  "disabled": true,
   "title": "Thông báo từ Bố/Mẹ",
-  "message": "Đã đến giờ ăn cơm, tắt TV ăn rồi đi ngủ thôi.",
-  "updatedAt": "2026-12-19T05:40:30.963Z",
-  "alertNonce": ""
+  "message": "Đến giờ ôn bài!",
+  "updatedAt": "2026-12-19T07:53:06.431Z",
+  "alertNonce": "2026-12-19T07:53:06.431Z"
 }
