@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <title>YouTube Parental Control · LG TV</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #141a26;
+      --card-2: #1c2433;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fb;
+      --muted: #93a0b8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 16px 40px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; }
+    header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    header .sub { font-size: 12px; color: var(--muted); }
+    .refresh-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 12px; font-size: 13px; cursor: pointer;
+    }
+    .refresh-btn:active { transform: scale(0.96); }
+
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 5px;
+    }
+    .seg button {
+      border: 0; border-radius: 10px; padding: 10px 8px; font-size: 13.5px; font-weight: 600;
+      color: var(--muted); background: transparent; cursor: pointer; transition: all 160ms ease;
+    }
+    .seg button.active { background: var(--card-2); color: var(--text); box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+    }
+    .hero { text-align: center; padding: 24px 18px 20px; }
+    .hero.enabled { background: linear-gradient(180deg, var(--green-bg), var(--card) 75%); border-color: rgba(34,197,94,0.35); }
+    .hero.disabled { background: linear-gradient(180deg, var(--red-bg), var(--card) 75%); border-color: rgba(239,68,68,0.35); }
+    .status-dot {
+      width: 14px; height: 14px; border-radius: 50%; display: inline-block; margin-right: 8px; vertical-align: middle;
+      background: var(--muted);
+    }
+    .hero.enabled .status-dot { background: var(--green); box-shadow: 0 0 14px var(--green); }
+    .hero.disabled .status-dot { background: var(--red); box-shadow: 0 0 14px var(--red); }
+    .hero-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .hero-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+    .pill {
+      display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.07); color: var(--text);
+    }
+
+    .btn {
+      width: 100%; border: 0; border-radius: 14px; padding: 15px 16px; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: transform 100ms ease, opacity 150ms ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 8px 20px rgba(239,68,68,0.28); }
+    .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16; box-shadow: 0 8px 20px rgba(34,197,94,0.28); }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+    .btn-ghost {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      font-size: 14px; font-weight: 600; padding: 12px 14px;
+    }
+
+    h2 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
+    label:first-of-type { margin-top: 0; }
+    input[type="text"], input[type="password"], textarea {
+      width: 100%; background: #0d121c; color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--blue); }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card-2); color: #d8e1f0;
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; cursor: pointer; text-align: left;
+    }
+    .chip:active { background: #263247; }
+
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    .row > * { flex: 1; }
+    a.link-btn {
+      display: block; text-align: center; text-decoration: none;
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 600;
+    }
+
+    details summary {
+      cursor: pointer; font-size: 14px; font-weight: 700; list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px);
+      background: #1f2937; color: #fff; border: 1px solid rgba(255,255,255,0.16);
+      padding: 11px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 220ms ease; max-width: 92vw; text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45); z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { background: #7f1d1d; border-color: #ef4444; }
+    .toast.ok { background: #14532d; border-color: #22c55e; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>YouTube Parental Control</h1>
+        <div class="sub">LG 55UQ8000PSC · webOS</div>
+      </div>
+      <button class="refresh-btn" id="btnRefresh" type="button">↻ Refresh</button>
+    </header>
+
+    <div class="seg" role="tablist">
+      <button id="tabLocal" type="button">🏠 Home Wi-Fi</button>
+      <button id="tabRemote" type="button">☁️ Remote (GitHub)</button>
+    </div>
+
+    <div class="card hero" id="heroCard">
+      <div class="hero-title">
+        <span class="status-dot"></span><span id="statusText">Checking TV...</span>
+      </div>
+      <div class="hero-meta">
+        <span id="metaLine1">Connecting...</span>
+        <span id="metaLine2"></span>
+      </div>
+      <div class="pill hidden" id="liveBadge"></div>
+    </div>
+
+    <button class="btn btn-red" id="btnToggle" type="button" disabled>Loading...</button>
+
+    <div class="card">
+      <h2>Popup Warning Message</h2>
+      <label for="inputTitle">Popup Title</label>
+      <input type="text" id="inputTitle" maxlength="120" value="Thông báo từ Bố/Mẹ">
+      <label for="inputMsg">Message shown on TV</label>
+      <textarea id="inputMsg" maxlength="500">Hết giờ xem YouTube rồi! Con hãy tắt TV và nghỉ ngơi nhé.</textarea>
+      <div class="chips" id="presetChips">
+        <button class="chip" type="button" data-msg="Hết giờ xem YouTube rồi! Con hãy tắt TV và nghỉ ngơi nhé.">Hết giờ xem</button>
+        <button class="chip" type="button" data-msg="Còn 5 phút nữa là tắt YouTube nhé các con!">Còn 5 phút</button>
+        <button class="chip" type="button" data-msg="Đến giờ học bài rồi! Không xem YouTube nữa nhé.">Giờ học bài</button>
+        <button class="chip" type="button" data-msg="Đến giờ đi ngủ rồi! Chúc các con ngủ ngon.">Giờ đi ngủ</button>
+      </div>
+      <button class="btn btn-blue" id="btnWarn" type="button">Send Warning Popup Now</button>
+    </div>
+
+    <div class="card" id="localActionsCard">
+      <h2>Quick Actions</h2>
+      <div class="row">
+        <button class="btn btn-ghost" id="btnSyncChannels" type="button">Sync Blocked Channels</button>
+        <button class="btn btn-ghost" id="btnCloseAlerts" type="button">Dismiss Popups</button>
+      </div>
+      <div class="row">
+        <a class="link-btn" href="https://github.com/dviet9968/mytv_configs/blob/main/55UQ8000PSC" target="_blank" rel="noopener">Edit Channel Blocklist on GitHub ↗</a>
+      </div>
+      <details style="margin-top:14px">
+        <summary>TV Address Settings <span>▾</span></summary>
+        <label for="localBase">Local TV URL (leave blank if opened from TV)</label>
+        <input type="text" id="localBase" placeholder="http://192.168.1.124:8091">
+        <div class="row">
+          <button class="btn btn-ghost" id="btnSaveLocal" type="button">Save TV URL</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="card hidden" id="remoteConfigCard">
+      <details id="remoteDetails" open>
+        <summary>Remote GitHub Settings <span>▾</span></summary>
+        <label for="ghRepo">Repository</label>
+        <input type="text" id="ghRepo" placeholder="dviet9968/mytv_configs">
+        <label for="ghFile">Control File Path</label>
+        <input type="text" id="ghFile" placeholder="55UQ8000PSC-control.json">
+        <label for="ghToken">GitHub Personal Access Token (stored only in this browser)</label>
+        <input type="password" id="ghToken" placeholder="github_pat_...">
+        <div class="row">
+          <button class="btn btn-ghost" id="btnSaveRemote" type="button">Save Remote Settings</button>
+        </div>
+        <div class="note">
+          Updates commit to GitHub and your TV picks them up within ~20 seconds.
+          Create a Fine-Grained token scoped only to <strong>dviet9968/mytv_configs</strong> with <strong>Contents: Read and write</strong>.
+        </div>
+      </details>
+      <div class="row" style="margin-top:12px">
+        <a class="link-btn" href="https://github.com/dviet9968/mytv_configs/blob/main/55UQ8000PSC" target="_blank" rel="noopener">Edit Channel Blocklist on GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORE = {
+        mode: 'ytp.mode',
+        localBase: 'ytp.localBase',
+        repo: 'ytp.ghRepo',
+        file: 'ytp.ghFile',
+        token: 'ytp.ghToken'
+      };
+
+      var DEFAULT_REPO = 'dviet9968/mytv_configs';
+      var DEFAULT_FILE = '55UQ8000PSC-control.json';
+      var DEFAULT_TITLE = 'Thông báo từ Bố/Mẹ';
+      var DEFAULT_MSG = 'Hết giờ xem YouTube rồi! Con hãy tắt TV và nghỉ ngơi nhé.';
+
+      var $ = function (id) { return document.getElementById(id); };
+      var isServedFromTv = (location.protocol === 'http:' || location.protocol === 'https:') &&
+        (location.port === '8091' || /^(\d{1,3}\.){3}\d{1,3}$/.test(location.hostname));
+
+      var mode = lsGet(STORE.mode) || (isServedFromTv ? 'local' : 'remote');
+      var state = {
+        disabled: false,
+        title: DEFAULT_TITLE,
+        message: DEFAULT_MSG,
+        updatedAt: '',
+        source: '',
+        youtubeRunning: false,
+        foregroundApp: '',
+        remoteStatus: '',
+        remoteSha: ''
+      };
+      var busy = false;
+      var toastTimer = null;
+
+      function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      function toast(msg, kind) {
+        var el = $('toast');
+        el.textContent = msg;
+        el.className = 'toast show' + (kind ? ' ' + kind : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.className = 'toast'; }, 3000);
+      }
+
+      function utf8ToBase64(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        var bin = atob(String(b64 || '').replace(/\s+/g, ''));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function getLocalBase() {
+        var custom = lsGet(STORE.localBase).trim().replace(/\/+$/, '');
+        if (custom) return custom;
+        if (isServedFromTv) return '';
+        return 'http://192.168.1.124:8091';
+      }
+
+      function getGhCfg() {
+        return {
+          repo: ($('ghRepo').value || lsGet(STORE.repo) || DEFAULT_REPO).trim(),
+          file: ($('ghFile').value || lsGet(STORE.file) || DEFAULT_FILE).trim(),
+          token: ($('ghToken').value || lsGet(STORE.token)).trim()
+        };
+      }
+
+      function formatTime(iso) {
+        if (!iso) return 'never';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleString();
+      }
+
+      function renderMode() {
+        $('tabLocal').className = mode === 'local' ? 'active' : '';
+        $('tabRemote').className = mode === 'remote' ? 'active' : '';
+        $('localActionsCard').className = mode === 'local' ? 'card' : 'card hidden';
+        $('remoteConfigCard').className = mode === 'remote' ? 'card' : 'card hidden';
+      }
+
+      function renderState(syncInputs) {
+        var hero = $('heroCard');
+        var btn = $('btnToggle');
+        if (state.disabled) {
+          hero.className = 'card hero disabled';
+          $('statusText').textContent = 'YouTube is DISABLED';
+          btn.className = 'btn btn-green';
+          btn.textContent = 'Enable YouTube';
+        } else {
+          hero.className = 'card hero enabled';
+          $('statusText').textContent = 'YouTube is ENABLED';
+          btn.className = 'btn btn-red';
+          btn.textContent = 'Disable YouTube & Show Warning';
+        }
+        btn.disabled = busy;
+        $('btnWarn').disabled = busy;
+
+        if (syncInputs) {
+          if (state.title) $('inputTitle').value = state.title;
+          if (state.message) $('inputMsg').value = state.message;
+        }
+
+        if (mode === 'local') {
+          $('metaLine1').textContent = 'Mode: Home Wi-Fi (instant TV control)';
+          $('metaLine2').textContent = 'Last update: ' + formatTime(state.updatedAt) +
+            (state.source ? ' (' + state.source + ')' : '');
+          var badge = $('liveBadge');
+          badge.className = 'pill';
+          if (state.foregroundApp === 'youtube.leanback.v4') {
+            badge.textContent = '▶ YouTube is currently on screen';
+          } else if (state.youtubeRunning) {
+            badge.textContent = 'YouTube running in background';
+          } else {
+            badge.textContent = 'YouTube is closed';
+          }
+        } else {
+          $('metaLine1').textContent = 'Mode: Remote via GitHub (' + getGhCfg().repo + ')';
+          $('metaLine2').textContent = 'Last change: ' + formatTime(state.updatedAt) + ' · TV syncs ~20s';
+          $('liveBadge').className = 'pill hidden';
+        }
+      }
+
+      async function loadLocal() {
+        var res = await fetch(getLocalBase() + '/api/status', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var data = await res.json();
+        state.disabled = !!data.disabled;
+        state.title = data.title || DEFAULT_TITLE;
+        state.message = data.message || DEFAULT_MSG;
+        state.updatedAt = data.updatedAt || '';
+        state.source = data.source || 'local';
+        state.youtubeRunning = !!data.youtubeRunning;
+        state.foregroundApp = data.foregroundApp || '';
+        state.remoteStatus = data.remoteStatus || '';
+        renderState(true);
+      }
+
+      async function loadRemote() {
+        var cfg = getGhCfg();
+        var url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.file + '?t=' + Date.now();
+        var headers = { 'Accept': 'application/vnd.github+json' };
+        if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+        var res = await fetch(url, { headers: headers, cache: 'no-store' });
+        if (res.status === 404) {
+          state.remoteSha = '';
+          state.updatedAt = '';
+          renderState(false);
+          $('metaLine2').textContent = 'Control file not created yet — toggle once to create it.';
+          return;
+        }
+        if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+        var meta = await res.json();
+        state.remoteSha = meta.sha || '';
+        var parsed = JSON.parse(base64ToUtf8(meta.content));
+        state.disabled = !!parsed.disabled;
+        state.title = parsed.title || DEFAULT_TITLE;
+        state.message = parsed.message || DEFAULT_MSG;
+        state.updatedAt = parsed.updatedAt || '';
+        state.source = 'github';
+        renderState(true);
+        if (cfg.token) $('remoteDetails').open = false;
+      }
+
+      async function writeRemote(payload, commitMsg) {
+        var cfg = getGhCfg();
+        if (!cfg.token) {
+          $('remoteDetails').open = true;
+          throw new Error('Please paste your GitHub token in Remote Settings first.');
+        }
+        var url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.file;
+        // Fetch latest SHA so updates never conflict
+        var getRes = await fetch(url + '?t=' + Date.now(), {
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': 'Bearer ' + cfg.token
+          },
+          cache: 'no-store'
+        });
+        var sha = '';
+        if (getRes.ok) {
+          var meta = await getRes.json();
+          sha = meta.sha || '';
+        } else if (getRes.status !== 404) {
+          throw new Error('GitHub read failed: HTTP ' + getRes.status);
+        }
+
+        var body = {
+          message: commitMsg,
+          content: utf8ToBase64(JSON.stringify(payload, null, 2) + '\n')
+        };
+        if (sha) body.sha = sha;
+
+        var putRes = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': 'Bearer ' + cfg.token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        if (!putRes.ok) {
+          var errTxt = '';
+          try { errTxt = (await putRes.json()).message || ''; } catch (e) {}
+          throw new Error('GitHub save failed (HTTP ' + putRes.status + ')' + (errTxt ? ': ' + errTxt : ''));
+        }
+        var putData = await putRes.json();
+        state.remoteSha = (putData.content && putData.content.sha) || '';
+      }
+
+      async function refresh() {
+        try {
+          if (mode === 'local') await loadLocal();
+          else await loadRemote();
+        } catch (e) {
+          $('metaLine1').textContent = 'Connection error: ' + e.message;
+          toast(e.message, 'err');
+        }
+      }
+
+      async function toggleYouTube() {
+        if (busy) return;
+        var nextDisabled = !state.disabled;
+        var title = $('inputTitle').value.trim() || DEFAULT_TITLE;
+        var message = $('inputMsg').value.trim() || DEFAULT_MSG;
+        busy = true;
+        renderState(false);
+
+        try {
+          if (mode === 'local') {
+            var res = await fetch(getLocalBase() + '/api/toggle', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ disabled: nextDisabled, title: title, message: message, showPopup: nextDisabled })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var data = await res.json();
+            state.disabled = !!data.disabled;
+            state.title = data.title;
+            state.message = data.message;
+            state.updatedAt = data.updatedAt;
+            state.source = data.source;
+            state.youtubeRunning = !!data.youtubeRunning;
+            state.foregroundApp = data.foregroundApp || '';
+            toast(nextDisabled ? 'YouTube disabled & warning shown!' : 'YouTube enabled!', 'ok');
+          } else {
+            var now = new Date().toISOString();
+            var payload = {
+              disabled: nextDisabled,
+              title: title,
+              message: message,
+              updatedAt: now,
+              alertNonce: nextDisabled ? now : ''
+            };
+            await writeRemote(payload, (nextDisabled ? 'Disable' : 'Enable') + ' YouTube on LG TV');
+            state.disabled = nextDisabled;
+            state.title = title;
+            state.message = message;
+            state.updatedAt = now;
+            state.source = 'github';
+            toast((nextDisabled ? 'Disabled' : 'Enabled') + ' — TV updates within ~20s', 'ok');
+          }
+        } catch (e) {
+          toast(e.message, 'err');
+        } finally {
+          busy = false;
+          renderState(false);
+        }
+      }
+
+      async function sendWarning() {
+        if (busy) return;
+        var title = $('inputTitle').value.trim() || DEFAULT_TITLE;
+        var message = $('inputMsg').value.trim() || DEFAULT_MSG;
+        busy = true;
+        renderState(false);
+        try {
+          if (mode === 'local') {
+            var res = await fetch(getLocalBase() + '/api/warn', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title: title, message: message })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            toast('Warning popup sent to TV!', 'ok');
+          } else {
+            var now = new Date().toISOString();
+            var payload = {
+              disabled: state.disabled,
+              title: title,
+              message: message,
+              updatedAt: state.updatedAt || now,
+              alertNonce: now
+            };
+            await writeRemote(payload, 'Send YouTube warning popup to LG TV');
+            toast('Warning queued — TV shows popup within ~20s', 'ok');
+          }
+        } catch (e) {
+          toast(e.message, 'err');
+        } finally {
+          busy = false;
+          renderState(false);
+        }
+      }
+
+      $('tabLocal').addEventListener('click', function () {
+        mode = 'local'; lsSet(STORE.mode, mode); renderMode(); refresh();
+      });
+      $('tabRemote').addEventListener('click', function () {
+        mode = 'remote'; lsSet(STORE.mode, mode); renderMode(); refresh();
+      });
+      $('btnRefresh').addEventListener('click', refresh);
+      $('btnToggle').addEventListener('click', toggleYouTube);
+      $('btnWarn').addEventListener('click', sendWarning);
+
+      $('btnSyncChannels').addEventListener('click', async function () {
+        try {
+          var res = await fetch(getLocalBase() + '/api/sync-channels', { method: 'POST' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          toast('Channel blocklist sync started on TV', 'ok');
+        } catch (e) {
+          toast(e.message, 'err');
+        }
+      });
+
+      $('btnCloseAlerts').addEventListener('click', async function () {
+        try {
+          var res = await fetch(getLocalBase() + '/api/close-alerts', { method: 'POST' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          toast('Dismissed popups on TV', 'ok');
+        } catch (e) {
+          toast(e.message, 'err');
+        }
+      });
+
+      $('btnSaveLocal').addEventListener('click', function () {
+        lsSet(STORE.localBase, $('localBase').value.trim());
+        toast('Saved TV URL', 'ok');
+        refresh();
+      });
+
+      $('btnSaveRemote').addEventListener('click', function () {
+        lsSet(STORE.repo, $('ghRepo').value.trim() || DEFAULT_REPO);
+        lsSet(STORE.file, $('ghFile').value.trim() || DEFAULT_FILE);
+        lsSet(STORE.token, $('ghToken').value.trim());
+        toast('Saved remote GitHub settings', 'ok');
+        refresh();
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (chip) {
+        chip.addEventListener('click', function () {
+          $('inputMsg').value = chip.getAttribute('data-msg') || '';
+        });
+      });
+
+      // Init inputs from localStorage
+      $('localBase').value = lsGet(STORE.localBase);
+      $('ghRepo').value = lsGet(STORE.repo) || DEFAULT_REPO;
+      $('ghFile').value = lsGet(STORE.file) || DEFAULT_FILE;
+      $('ghToken').value = lsGet(STORE.token);
+      if (mode === 'remote' && lsGet(STORE.token)) $('remoteDetails').open = false;
+
+      renderMode();
+      refresh();
+      setInterval(function () {
+        if (!busy && !document.hidden && mode === 'local') refresh();
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>
